@@ -1,0 +1,1634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sentinel CMMS — GTM Playbook</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-dark: #0f172a;
+            --bg-card: #1e293b;
+            --bg-hover: #334155;
+            --accent: #22c55e;
+            --accent-dim: rgba(34, 197, 94, 0.15);
+            --text: #f1f5f9;
+            --text-dim: #94a3b8;
+            --text-muted: #64748b;
+            --border: #334155;
+            --red: #ef4444;
+            --orange: #f97316;
+            --blue: #3b82f6;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--bg-dark);
+            color: var(--text);
+            line-height: 1.5;
+        }
+
+        /* LAYOUT */
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 260px;
+            background: #0a0f1a;
+            border-right: 1px solid var(--border);
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            overflow-y: auto;
+            z-index: 100;
+        }
+
+        .logo {
+            padding: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo h1 {
+            font-size: 20px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo h1 span {
+            background: var(--accent);
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .logo p {
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 4px;
+        }
+
+        .status {
+            margin-top: 12px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--accent-dim);
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            background: var(--accent);
+            border-radius: 50%;
+        }
+
+        .nav-section {
+            padding: 16px;
+        }
+
+        .nav-title {
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-bottom: 4px;
+            font-size: 14px;
+            color: var(--text-dim);
+            transition: all 0.15s;
+        }
+
+        .nav-item:hover {
+            background: var(--bg-card);
+            color: var(--text);
+        }
+
+        .nav-item.active {
+            background: var(--accent-dim);
+            color: var(--accent);
+        }
+
+        .nav-item .icon {
+            font-size: 16px;
+        }
+
+        .tier-badge {
+            margin-left: auto;
+            font-size: 9px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+
+        .tier-1 { background: rgba(34, 197, 94, 0.2); color: var(--accent); }
+        .tier-2 { background: rgba(59, 130, 246, 0.2); color: var(--blue); }
+        .tier-3 { background: rgba(100, 116, 139, 0.2); color: var(--text-muted); }
+
+        /* MAIN CONTENT */
+        .main {
+            flex: 1;
+            margin-left: 260px;
+        }
+
+        .header {
+            background: #0a0f1a;
+            border-bottom: 1px solid var(--border);
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .breadcrumb {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .breadcrumb strong {
+            color: var(--text);
+        }
+
+        .target-badge {
+            background: var(--bg-card);
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+        }
+
+        .target-badge strong {
+            color: var(--accent);
+        }
+
+        .content {
+            padding: 24px;
+        }
+
+        /* PAGE TITLE */
+        .page-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .page-icon {
+            width: 56px;
+            height: 56px;
+            background: linear-gradient(135deg, var(--accent), #16a34a);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+        }
+
+        .page-header h2 {
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .page-header p {
+            color: var(--text-dim);
+            font-size: 14px;
+        }
+
+        /* CARDS */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+
+        .card-header {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-header.red { color: var(--red); }
+        .card-header.orange { color: var(--orange); }
+        .card-header.green { color: var(--accent); }
+        .card-header.blue { color: var(--blue); }
+
+        .card-content {
+            font-size: 14px;
+            color: var(--text-dim);
+            line-height: 1.7;
+        }
+
+        /* GRID */
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        @media (max-width: 1200px) {
+            .grid-3 { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (max-width: 900px) {
+            .grid-3, .grid-2 { grid-template-columns: 1fr; }
+        }
+
+        /* SECTION TITLE */
+        .section-title {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            margin: 32px 0 16px;
+        }
+
+        /* TAGS */
+        .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .tag {
+            background: var(--bg-hover);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+        }
+
+        .tag.trigger {
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #fca5a5;
+        }
+
+        /* SEGMENT CARDS */
+        .segment {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            margin-bottom: 16px;
+            overflow: hidden;
+        }
+
+        .segment-header {
+            padding: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .segment-header:hover {
+            background: var(--bg-hover);
+        }
+
+        .segment-num {
+            background: var(--bg-hover);
+            color: var(--accent);
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        .segment-info {
+            flex: 1;
+        }
+
+        .segment-info h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .segment-info .roles {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .segment-tam {
+            text-align: right;
+        }
+
+        .segment-tam .value {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .segment-tam .label {
+            font-size: 10px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .segment-toggle {
+            width: 32px;
+            height: 32px;
+            background: var(--bg-hover);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            transition: transform 0.2s;
+        }
+
+        .segment.open .segment-toggle {
+            transform: rotate(180deg);
+            background: var(--accent);
+            color: white;
+        }
+
+        .segment-body {
+            display: none;
+            border-top: 1px solid var(--border);
+        }
+
+        .segment.open .segment-body {
+            display: block;
+        }
+
+        /* TABS */
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid var(--border);
+            padding: 0 20px;
+        }
+
+        .tab {
+            padding: 14px 16px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.15s;
+        }
+
+        .tab:hover {
+            color: var(--text-dim);
+        }
+
+        .tab.active {
+            color: var(--accent);
+            border-bottom-color: var(--accent);
+        }
+
+        .tab-panel {
+            display: none;
+            padding: 20px;
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        /* DATA GRID */
+        .data-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+        }
+
+        .data-item {
+            background: var(--bg-dark);
+            border-radius: 8px;
+            padding: 14px;
+        }
+
+        .data-label {
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        .data-value {
+            font-size: 13px;
+            color: var(--text-dim);
+        }
+
+        /* PAIN SECTIONS */
+        .pain-item {
+            margin-bottom: 16px;
+        }
+
+        .pain-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .pain-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--accent);
+            margin-bottom: 6px;
+        }
+
+        .pain-text {
+            font-size: 13px;
+            color: var(--text-dim);
+            padding-left: 12px;
+            border-left: 2px solid var(--border);
+        }
+
+        /* TABLE */
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table th {
+            text-align: left;
+            padding: 10px 12px;
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            background: var(--bg-dark);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .table td {
+            padding: 12px;
+            font-size: 13px;
+            border-bottom: 1px solid var(--border);
+            vertical-align: top;
+        }
+
+        .table tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* MESSAGE BLOCKS */
+        .msg-block {
+            background: var(--bg-dark);
+            border-radius: 8px;
+            padding: 14px;
+            margin-bottom: 12px;
+        }
+
+        .msg-block:last-child {
+            margin-bottom: 0;
+        }
+
+        .msg-label {
+            font-size: 11px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .msg-label.green { color: var(--accent); }
+        .msg-label.blue { color: var(--blue); }
+        .msg-label.red { color: var(--red); }
+
+        .msg-text {
+            font-size: 13px;
+            color: var(--text-dim);
+        }
+
+        /* BUTTONS */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: all 0.15s;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #16a34a;
+        }
+
+        .btn-secondary {
+            background: var(--bg-card);
+            color: var(--text-dim);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-hover);
+            color: var(--text);
+        }
+
+        /* KPI CARDS */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .kpi {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .kpi-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .kpi-value {
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .kpi-value.green { color: var(--accent); }
+        .kpi-value.blue { color: var(--blue); }
+        .kpi-value.orange { color: var(--orange); }
+
+        .kpi-sub {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        @media (max-width: 1000px) {
+            .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        /* OFFERS */
+        .offer {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .offer:hover {
+            background: var(--bg-hover);
+            border-color: var(--accent);
+        }
+
+        .offer-quote {
+            font-size: 14px;
+            color: var(--text);
+            font-style: italic;
+            margin-bottom: 8px;
+        }
+
+        .offer-why {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* OBJECTIONS */
+        .objection {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+
+        .objection-quote {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--red);
+            margin-bottom: 12px;
+        }
+
+        .objection-response {
+            font-size: 14px;
+            color: var(--text-dim);
+            padding: 14px;
+            background: var(--bg-dark);
+            border-radius: 8px;
+            border-left: 3px solid var(--accent);
+        }
+
+        /* PRICING */
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .price-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 24px;
+            text-align: center;
+        }
+
+        .price-card.featured {
+            border-color: var(--accent);
+            background: linear-gradient(180deg, var(--accent-dim), var(--bg-card));
+        }
+
+        .price-tier {
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        .price-card.featured .price-tier {
+            color: var(--accent);
+        }
+
+        .price-amount {
+            font-size: 36px;
+            font-weight: 700;
+        }
+
+        .price-unit {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+        }
+
+        .price-features {
+            text-align: left;
+            list-style: none;
+        }
+
+        .price-features li {
+            padding: 8px 0;
+            font-size: 13px;
+            color: var(--text-dim);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .price-features li::before {
+            content: '✓';
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        /* PROOF CARD */
+        .proof {
+            background: linear-gradient(135deg, var(--bg-card), var(--bg-hover));
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 24px;
+        }
+
+        .proof-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .proof-badge {
+            background: var(--accent-dim);
+            color: var(--accent);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .proof-title {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .proof-metrics {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .proof-metric {
+            text-align: center;
+            padding: 14px;
+            background: var(--bg-dark);
+            border-radius: 8px;
+        }
+
+        .proof-delta {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .proof-name {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        /* FLOATING ACTIONS */
+        .floating {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            display: flex;
+            gap: 12px;
+            z-index: 100;
+        }
+
+        /* TOAST */
+        .toast {
+            position: fixed;
+            bottom: 80px;
+            right: 24px;
+            background: var(--accent);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s;
+            z-index: 200;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        /* LISTS */
+        .list {
+            list-style: none;
+        }
+
+        .list li {
+            padding: 8px 0;
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            font-size: 14px;
+            color: var(--text-dim);
+        }
+
+        .list li .check {
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        .list li .cross {
+            color: var(--red);
+            font-weight: 700;
+        }
+
+        /* VOC QUOTES */
+        .voc-quote {
+            background: var(--bg-dark);
+            padding: 14px;
+            border-radius: 8px;
+            font-style: italic;
+            font-size: 14px;
+            color: var(--text-dim);
+            margin-bottom: 10px;
+            border-left: 3px solid var(--accent);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div class="logo">
+                <h1><span>S</span> Sentinel</h1>
+                <p>GTM Playbook</p>
+                <div class="status">Playbook Active</div>
+            </div>
+
+            <nav class="nav-section">
+                <div class="nav-title">Playbook</div>
+                <div class="nav-item active" data-page="overview">
+                    <span class="icon">📊</span> Overview
+                </div>
+                <div class="nav-item" data-page="icp">
+                    <span class="icon">🎯</span> ICP & Buyers
+                </div>
+                <div class="nav-item" data-page="messaging">
+                    <span class="icon">💬</span> Messaging
+                </div>
+                <div class="nav-item" data-page="objections">
+                    <span class="icon">🛡️</span> Objections
+                </div>
+                <div class="nav-item" data-page="pricing">
+                    <span class="icon">💰</span> Pricing
+                </div>
+            </nav>
+
+            <nav class="nav-section">
+                <div class="nav-title">Industries</div>
+                <div class="nav-item" data-industry="packaging">
+                    <span class="icon">📦</span> Packaging
+                    <span class="tier-badge tier-1">T1</span>
+                </div>
+                <div class="nav-item" data-industry="automotive">
+                    <span class="icon">🚗</span> Automotive
+                    <span class="tier-badge tier-2">T2</span>
+                </div>
+                <div class="nav-item" data-industry="chemicals">
+                    <span class="icon">🧪</span> Chemicals
+                    <span class="tier-badge tier-2">T2</span>
+                </div>
+                <div class="nav-item" data-industry="industrial">
+                    <span class="icon">🏭</span> Industrial
+                    <span class="tier-badge tier-2">T2</span>
+                </div>
+                <div class="nav-item" data-industry="food">
+                    <span class="icon">🍺</span> Food & Bev
+                    <span class="tier-badge tier-2">T2</span>
+                </div>
+                <div class="nav-item" data-industry="paper">
+                    <span class="icon">🌲</span> Paper & Wood
+                    <span class="tier-badge tier-3">T3</span>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- MAIN -->
+        <main class="main">
+            <header class="header">
+                <div class="breadcrumb">Sentinel CMMS → <strong id="pageName">Overview</strong></div>
+                <div class="target-badge">🎯 Weekly Target: <strong>9 meetings</strong></div>
+            </header>
+
+            <div class="content" id="content">
+                <!-- Content loaded by JS -->
+            </div>
+        </main>
+    </div>
+
+    <!-- FLOATING ACTIONS -->
+    <div class="floating">
+        <button class="btn btn-secondary" onclick="copyAllApollo()">📋 Copy Apollo Filters</button>
+        <button class="btn btn-secondary" onclick="exportJSON()">💾 Export JSON</button>
+    </div>
+
+    <!-- TOAST -->
+    <div class="toast" id="toast">Copied!</div>
+
+    <script>
+        // DATA
+        const data = {
+            offers: [
+                { quote: "We're seeing a pattern where PMs look complete but failures still repeat. Want to sanity check if that's happening in your plant?", why: "Invites reflection, validates a suspicion they likely have" },
+                { quote: "Most plants only have visibility into lagging downtime. We help teams see risk earlier. Curious if that gap exists for you.", why: "Reframes the problem without asking for work" },
+                { quote: "We're talking to plants that keep fixing the same assets every month. Does that sound familiar?", why: "Offer is resonance, not analysis. Binary question." },
+                { quote: "We help plants move from reactive to predictable without ripping out their current systems.", why: "Low threat, high relevance" },
+                { quote: "Quick question: when something fails, do you know immediately what should have prevented it?", why: "Invites reflection, not effort" }
+            ],
+            triggers: [
+                "Same assets failing repeatedly",
+                "Growing gap between planned PM and actual execution",
+                "Increasing dependence on few senior techs",
+                "Management pressure to explain downtime COST",
+                "Friction between maintenance and operations",
+                "Expansion of shifts without maintenance structure increase",
+                "New Plant Manager or Maintenance Director hired"
+            ],
+            objections: [
+                { q: "We already have a CMMS and it does the job", a: "That's good to hear. Most plants we talk to have something in place — the question is usually whether it's helping you see patterns before they become failures, or just logging what already happened. Is your current system giving you that forward visibility?" },
+                { q: "No budget for new software", a: "Totally understand. Most of our conversations start with 'no budget' — what usually changes is when downtime costs start getting executive attention. Are you tracking what unplanned downtime is actually costing you right now?" },
+                { q: "Management doesn't have appetite for innovation", a: "That makes sense — a lot of plants have been burned by failed rollouts. What we've found is leadership appetite changes when they see the cost of NOT fixing execution. Is downtime cost visible to your leadership today?" },
+                { q: "Compliance is very strict in our industry", a: "Which compliance framework are you under? In most cases, having complete asset history and PM documentation actually makes audits easier — that's one of the reasons plants come to us." },
+                { q: "Just started a new contract with another CMMS", a: "Got it — bad timing on my end. How far into the implementation are you? Would it be useful to stay in touch in case the rollout doesn't go as planned?" }
+            ],
+            icp: {
+                definition: "Mid to large industrial plants operating NEAR CAPACITY with multiple production lines, where unplanned downtime directly impacts throughput and revenue.",
+                mustHave: ["Operating near capacity (2-3 shifts)", "Multiple production lines", "Small to mid-sized maintenance team", "Aging or underused CMMS tooling", "Relying on spreadsheets, tribal knowledge, or ad hoc systems", "Downtime pain is acute", "Leadership is engaged"],
+                disqualify: ["Very small sites with minimal assets", "Military-grade/aerospace compliance", "No appetite to improve", "No budget for software", "Running below capacity", "Manual labor dominated"]
+            },
+            buyers: [
+                { title: "Maintenance Manager / Director", primary: true, cares: ["Reducing unplanned downtime", "Keeping PMs on track", "Clear work priorities", "NOT spending their day chasing updates"], quote: "The most thing I worry about is unplanned downtime because that kills us...it's a domino effect" },
+                { title: "Plant Manager / Operations Manager", primary: false, cares: ["Uptime and throughput", "Predictable production", "Maintenance NOT becoming a bottleneck"], quote: "I'm trying to understand which ones are actually hindering the business process" },
+                { title: "Reliability Manager", primary: false, cares: ["Preventing repeat failures", "Improving asset performance", "Building usable asset history"], quote: "We have a tendency of starting projects strong, but then after a while it phases out" }
+            ],
+            pricing: [
+                { tier: "Core CMMS", price: "$18", unit: "/user/month", min: "5 seat min", featured: false, features: ["Work orders & PMs", "Asset management", "Inventory tracking", "Basic reporting", "Mobile app"] },
+                { tier: "AI Operations", price: "$45", unit: "/user/month", min: "5 seat min", featured: true, features: ["Everything in Core", "AI-powered insights", "Automations", "Root cause analysis", "Light integrations"] },
+                { tier: "Enterprise", price: "$65-85", unit: "/user/month", min: "10-15 seat min", featured: false, features: ["Everything in AI Ops", "Advanced integrations", "Dedicated support", "Custom workflows", "API access"] }
+            ],
+            industries: {
+                packaging: {
+                    name: "Packaging & Materials",
+                    icon: "📦",
+                    tier: 1,
+                    tam: "8K-12K",
+                    urgency: "Single line stoppage immediately hits throughput, OT, and delivery performance. PM execution tends to be messy — teams are lean, same bottleneck assets fail repeatedly.",
+                    adoption: "NOT blocked by extreme compliance — decisions move faster. Many plants with clear titles and straightforward operating model.",
+                    outbound: "Easy to reach with clear pain, clear titles. Makes outbound targeting and messaging REPEATABLE.",
+                    segments: [{
+                        name: "Corrugated & Flexible Packaging Plants",
+                        roles: "Maintenance Manager • Plant Manager • Operations Manager",
+                        tam: "5,000-7,000",
+                        buyer: { titles: ["Maintenance Manager", "Plant Manager", "Operations Manager", "Maintenance Supervisor"], seniority: "Manager / Director", department: "Maintenance, Operations, Engineering", reportsTo: "VP of Operations, GM" },
+                        pain: { broken: "Running 2-3 shifts near capacity. Same bottleneck assets fail repeatedly. PM looks complete on paper but failures still happen.", cost: "Single line stoppage hits throughput immediately. OT costs spike. Delivery performance suffers.", tried: "Spreadsheets, underused legacy CMMS, paper logs, tribal knowledge, WhatsApp.", doingNothing: "Continue reactive mode. Same failures repeat. Leadership loses confidence." },
+                        triggers: ["Same asset failing repeatedly", "Leadership asking 'why does this keep happening?'", "Capacity expansion", "Senior tech retiring"],
+                        apollo: { industry: "Packaging and Containers, Paper & Forest Products", companySize: "50-500 employees", titles: ["Maintenance Manager", "Maintenance Director", "Plant Manager", "Operations Manager"], keywords: ["packaging", "corrugated", "converting", "flexible packaging", "carton"], seniority: "Manager, Director", department: "Operations, Engineering, Maintenance" },
+                        message: { whyWorks: "Every packaging plant running near capacity feels the same pressure — lean team, multiple lines, same bottlenecks failing.", belief: "We can't afford another line stoppage, but we're always reacting.", avoid: "Don't lead with 'AI-powered' — they care about execution." }
+                    }]
+                },
+                automotive: {
+                    name: "Automotive Suppliers",
+                    icon: "🚗",
+                    tier: 2,
+                    tam: "10K-15K",
+                    urgency: "OEM pressure creates intense uptime requirements. Just-in-time delivery means downtime = missed shipments = penalties.",
+                    adoption: "Already have maintenance teams and processes. Clear buyer titles. Understand ROI of uptime.",
+                    outbound: "Clear titles. High LinkedIn presence. Concentrated in automotive corridors (MI, OH, IN, TN, AL, KY, TX).",
+                    segments: [{
+                        name: "Tier 1/Tier 2 Automotive Suppliers",
+                        roles: "Maintenance Manager • Plant Manager • Reliability Engineer",
+                        tam: "6,000-10,000",
+                        buyer: { titles: ["Maintenance Manager", "Plant Manager", "Operations Manager", "Reliability Engineer"], seniority: "Manager / Director", department: "Maintenance, Operations, Engineering", reportsTo: "VP of Operations, Plant Director" },
+                        pain: { broken: "JIT delivery means zero tolerance for downtime. OEM audits require documentation. Same equipment failures disrupt schedules.", cost: "Missed shipments = penalties. Premium freight costs. Customer complaints.", tried: "Legacy CMMS, Excel tracking, relying on experienced techs.", doingNothing: "Risk losing OEM contracts. Penalties accumulate." },
+                        triggers: ["OEM audit coming", "Penalty for missed shipment", "New model launch", "Capacity increase requirement"],
+                        apollo: { industry: "Automotive, Motor Vehicle Manufacturing, Auto Parts", companySize: "100-1,000 employees", titles: ["Maintenance Manager", "Plant Manager", "Operations Manager", "Reliability Engineer"], keywords: ["automotive", "supplier", "tier 1", "tier 2", "stamping", "assembly", "OEM"], seniority: "Manager, Director", department: "Operations, Engineering, Maintenance", geography: "MI, OH, IN, TN, AL, KY, TX" },
+                        message: { whyWorks: "Every Tier 1/Tier 2 supplier lives under the same JIT pressure. One line down = missed shipment = penalty.", belief: "OEM deadlines don't care about our equipment problems.", avoid: "Don't ignore the OEM relationship dynamic. Don't oversell." }
+                    }]
+                },
+                chemicals: {
+                    name: "Chemicals & Specialty",
+                    icon: "🧪",
+                    tier: 2,
+                    tam: "6K-10K",
+                    urgency: "Continuous process = downtime is catastrophic. Safety and compliance pressure. High asset value.",
+                    adoption: "Have maintenance teams. Understand equipment criticality. Budget exists.",
+                    outbound: "Clear titles. Plants identifiable. Safety/compliance angle resonates.",
+                    segments: [{
+                        name: "Specialty Chemical Manufacturers",
+                        roles: "Maintenance Manager • Plant Engineer • Reliability Manager",
+                        tam: "4,000-6,000",
+                        buyer: { titles: ["Maintenance Manager", "Plant Manager", "Plant Engineer", "Reliability Manager"], seniority: "Manager / Director", department: "Maintenance, Engineering, Operations", reportsTo: "Plant Director, VP of Operations" },
+                        pain: { broken: "Continuous process can't just pause. PM windows are precious and often missed. Safety documentation gaps.", cost: "Process interruption is catastrophic. Batch losses. Safety incidents.", tried: "Paper logs, legacy systems, relying on experienced operators.", doingNothing: "Safety risk increases. Regulatory exposure. Unplanned shutdowns." },
+                        triggers: ["Safety incident", "Process interruption", "Regulatory audit", "Equipment aging"],
+                        apollo: { industry: "Chemicals, Plastics, Industrial Manufacturing", companySize: "50-500 employees", titles: ["Maintenance Manager", "Plant Manager", "Plant Engineer", "Reliability Manager"], keywords: ["chemical", "specialty", "coatings", "adhesives", "polymer"], seniority: "Manager, Director", department: "Maintenance, Engineering, Operations" },
+                        message: { whyWorks: "Continuous process plants all feel the same pain — you can't just pause the reactor.", belief: "Our process can't stop, but our maintenance is always behind.", avoid: "Don't ignore safety requirements. Don't use discrete manufacturing language." }
+                    }]
+                },
+                industrial: {
+                    name: "Industrial Components",
+                    icon: "🏭",
+                    tier: 2,
+                    tam: "15K-25K",
+                    urgency: "High throughput requirements. Multiple production lines. Lean maintenance teams stretched across assets.",
+                    adoption: "Often no existing system. Clear ROI calculation. Decision-makers understand equipment costs.",
+                    outbound: "Large TAM. Clear titles. Diverse sub-segments allow testing.",
+                    segments: [{
+                        name: "Metal Fabrication & Machining",
+                        roles: "Maintenance Manager • Shop Manager • Operations Manager",
+                        tam: "10,000-15,000",
+                        buyer: { titles: ["Maintenance Manager", "Shop Manager", "Operations Manager", "Plant Manager"], seniority: "Manager / Director / Owner", department: "Maintenance, Operations", reportsTo: "Owner, GM, VP of Operations" },
+                        pain: { broken: "CNC machines, presses fail at worst times. Senior tech's knowledge is in his head. No history on assets.", cost: "Unplanned downtime = missed deadlines = lost customers. Overtime. Emergency vendor calls.", tried: "Nothing formal. Whiteboard. Senior tech's notebook. Maybe Excel.", doingNothing: "Continue losing money on every breakdown. Risk losing knowledge." },
+                        triggers: ["Senior tech retiring", "Major equipment failure", "New large customer", "ISO certification pursuit"],
+                        apollo: { industry: "Industrial Machinery, Metal Fabrication, Manufacturing", companySize: "50-500 employees", titles: ["Maintenance Manager", "Shop Manager", "Operations Manager", "Plant Manager"], keywords: ["manufacturing", "fabrication", "machining", "precision", "CNC"], seniority: "Manager, Director, Owner", department: "Operations, Maintenance, Engineering" },
+                        message: { whyWorks: "Practical operators who've never had a system. Pain is visceral: 'what did we do to this machine last time?'", belief: "We need to stop relying on [senior tech's name]'s memory.", avoid: "Don't use enterprise jargon. Don't assume they've tried CMMS before." }
+                    }]
+                },
+                food: {
+                    name: "Food & Beverage",
+                    icon: "🍺",
+                    tier: 2,
+                    tam: "8K-12K",
+                    urgency: "Speed-critical operations. Sanitation and maintenance overlap. FDA/SQF pressure creates documentation need.",
+                    adoption: "Understand compliance value. Budget for reliability improvements. Clear ROI.",
+                    outbound: "Clear titles. Plants identifiable. Compliance angle resonates.",
+                    segments: [{
+                        name: "Beverage & Bottling Plants",
+                        roles: "Maintenance Manager • Plant Manager • Production Manager",
+                        tam: "5,000-7,000",
+                        buyer: { titles: ["Maintenance Manager", "Plant Manager", "Production Manager", "Facilities Manager"], seniority: "Manager / Director", department: "Maintenance, Operations, Engineering", reportsTo: "VP of Operations, Plant Director" },
+                        pain: { broken: "High-speed filling lines where downtime is measured in cases per minute. Sanitation and maintenance compete for windows.", cost: "Production loss per hour is massive. Compliance gaps. Quality issues.", tried: "Paper logs, legacy CMMS, Excel schedules.", doingNothing: "Continue production losses. Compliance risk. Quality complaints." },
+                        triggers: ["FDA/SQF audit coming", "Line expansion", "Quality complaint", "Compliance finding"],
+                        apollo: { industry: "Food Production, Food & Beverage", companySize: "100-500 employees", titles: ["Maintenance Manager", "Plant Manager", "Production Manager", "Facilities Manager"], keywords: ["beverage", "bottling", "food processing", "dairy", "bakery"], seniority: "Manager, Director", department: "Maintenance, Operations, Engineering" },
+                        message: { whyWorks: "High-speed operations where every minute of downtime is measured in cases lost.", belief: "We can't afford to stop the line, but our equipment keeps forcing us to.", avoid: "Don't ignore compliance requirements. Don't undersell audit-readiness." }
+                    }]
+                },
+                paper: {
+                    name: "Paper & Wood Products",
+                    icon: "🌲",
+                    tier: 3,
+                    tam: "4K-6K",
+                    urgency: "Continuous operations. High asset complexity. ABB Wood case study directly relevant.",
+                    adoption: "Understand equipment criticality. Have maintenance teams. Budget for improvements.",
+                    outbound: "Smaller TAM but highly relevant proof point.",
+                    segments: [{
+                        name: "Paper Mills & Wood Products",
+                        roles: "Maintenance Manager • Mill Manager • Reliability Engineer",
+                        tam: "3,000-5,000",
+                        buyer: { titles: ["Maintenance Manager", "Mill Manager", "Reliability Engineer", "Plant Engineer"], seniority: "Manager / Director", department: "Maintenance, Engineering, Operations", reportsTo: "Mill Director, VP of Operations" },
+                        pain: { broken: "Continuous operations mean equipment runs 24/7. Aging equipment. Limited PM windows.", cost: "Process interruption is expensive. Emergency repairs. Quality issues.", tried: "Legacy systems, paper logs, tribal knowledge.", doingNothing: "Continue unplanned stops. Rising maintenance costs." },
+                        triggers: ["Major equipment failure", "OEE declining", "Safety incident", "Expansion"],
+                        apollo: { industry: "Paper & Forest Products, Lumber, Wood Products", companySize: "100-1,000 employees", titles: ["Maintenance Manager", "Mill Manager", "Reliability Engineer", "Plant Engineer"], keywords: ["paper", "mill", "pulp", "lumber", "wood products"], seniority: "Manager, Director", department: "Maintenance, Engineering, Operations" },
+                        message: { whyWorks: "ABB Wood case study shows exactly what Sentinel can do in this industry. Direct proof point.", belief: "We know our OEE should be higher, but we can't see what's dragging it down.", avoid: "Don't ignore the continuous process reality." }
+                    }]
+                }
+            }
+        };
+
+        // STATE
+        let currentPage = 'overview';
+        let currentIndustry = null;
+        let openSegments = new Set();
+
+        // INIT
+        document.addEventListener('DOMContentLoaded', () => {
+            renderPage();
+            
+            // Nav click handlers
+            document.querySelectorAll('.nav-item[data-page]').forEach(item => {
+                item.addEventListener('click', () => {
+                    currentPage = item.dataset.page;
+                    currentIndustry = null;
+                    updateNav();
+                    renderPage();
+                });
+            });
+
+            document.querySelectorAll('.nav-item[data-industry]').forEach(item => {
+                item.addEventListener('click', () => {
+                    currentPage = 'industry';
+                    currentIndustry = item.dataset.industry;
+                    updateNav();
+                    renderPage();
+                });
+            });
+        });
+
+        function updateNav() {
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            if (currentIndustry) {
+                document.querySelector(`[data-industry="${currentIndustry}"]`)?.classList.add('active');
+                document.getElementById('pageName').textContent = data.industries[currentIndustry].name;
+            } else {
+                document.querySelector(`[data-page="${currentPage}"]`)?.classList.add('active');
+                const names = { overview: 'Overview', icp: 'ICP & Buyers', messaging: 'Messaging', objections: 'Objections', pricing: 'Pricing' };
+                document.getElementById('pageName').textContent = names[currentPage];
+            }
+        }
+
+        function renderPage() {
+            const content = document.getElementById('content');
+            switch(currentPage) {
+                case 'overview': content.innerHTML = renderOverview(); break;
+                case 'icp': content.innerHTML = renderICP(); break;
+                case 'messaging': content.innerHTML = renderMessaging(); break;
+                case 'objections': content.innerHTML = renderObjections(); break;
+                case 'pricing': content.innerHTML = renderPricing(); break;
+                case 'industry': content.innerHTML = renderIndustry(); break;
+            }
+            attachHandlers();
+        }
+
+        function attachHandlers() {
+            // Segment toggles
+            document.querySelectorAll('.segment-header').forEach(header => {
+                header.addEventListener('click', () => {
+                    const segment = header.closest('.segment');
+                    segment.classList.toggle('open');
+                });
+            });
+
+            // Tab switching
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const tabs = tab.closest('.tabs');
+                    const panels = tab.closest('.segment-body').querySelectorAll('.tab-panel');
+                    tabs.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                    panels.forEach(p => p.classList.remove('active'));
+                    tab.classList.add('active');
+                    const panel = tab.closest('.segment-body').querySelector(`[data-tab="${tab.dataset.target}"]`);
+                    if (panel) panel.classList.add('active');
+                });
+            });
+
+            // Copy offers
+            document.querySelectorAll('.offer').forEach(offer => {
+                offer.addEventListener('click', () => {
+                    navigator.clipboard.writeText(offer.querySelector('.offer-quote').textContent);
+                    showToast('Copied!');
+                });
+            });
+        }
+
+        function renderOverview() {
+            return `
+                <div class="page-header">
+                    <div class="page-icon">📊</div>
+                    <div>
+                        <h2>GTM Command Center</h2>
+                        <p>Everything you need to hit 9 meetings/week</p>
+                    </div>
+                </div>
+
+                <div class="kpi-grid">
+                    <div class="kpi">
+                        <div class="kpi-label">Weekly Target</div>
+                        <div class="kpi-value green">9</div>
+                        <div class="kpi-sub">Discovery meetings</div>
+                    </div>
+                    <div class="kpi">
+                        <div class="kpi-label">Total Apollo TAM</div>
+                        <div class="kpi-value blue">51K-80K</div>
+                        <div class="kpi-sub">Across all industries</div>
+                    </div>
+                    <div class="kpi">
+                        <div class="kpi-label">Target Reply Rate</div>
+                        <div class="kpi-value orange">>15%</div>
+                        <div class="kpi-sub">Positive replies</div>
+                    </div>
+                    <div class="kpi">
+                        <div class="kpi-label">Qualified Rate</div>
+                        <div class="kpi-value green">>60%</div>
+                        <div class="kpi-sub">Of booked meetings</div>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div>
+                        <div class="section-title">Urgency Triggers</div>
+                        <div class="tags">
+                            ${data.triggers.map(t => `<span class="tag trigger">🔥 ${t}</span>`).join('')}
+                        </div>
+
+                        <div class="section-title">Core Offers (Click to Copy)</div>
+                        ${data.offers.map(o => `
+                            <div class="offer">
+                                <div class="offer-quote">"${o.quote}"</div>
+                                <div class="offer-why">💡 ${o.why}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    <div>
+                        <div class="section-title">Proof Point</div>
+                        <div class="proof">
+                            <div class="proof-header">
+                                <span class="proof-badge">CASE STUDY</span>
+                                <span class="proof-title">ABB Wood</span>
+                            </div>
+                            <div class="proof-metrics">
+                                <div class="proof-metric">
+                                    <div class="proof-delta">+82%</div>
+                                    <div class="proof-name">OEE</div>
+                                </div>
+                                <div class="proof-metric">
+                                    <div class="proof-delta">-46%</div>
+                                    <div class="proof-name">Downtime</div>
+                                </div>
+                                <div class="proof-metric">
+                                    <div class="proof-delta">-42%</div>
+                                    <div class="proof-name">MTTR</div>
+                                </div>
+                                <div class="proof-metric">
+                                    <div class="proof-delta">+44%</div>
+                                    <div class="proof-name">MTBF</div>
+                                </div>
+                                <div class="proof-metric">
+                                    <div class="proof-delta">+67%</div>
+                                    <div class="proof-name">Response</div>
+                                </div>
+                                <div class="proof-metric">
+                                    <div class="proof-delta">-42%</div>
+                                    <div class="proof-name">False Positives</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="section-title">Positioning</div>
+                        <div class="card">
+                            <div class="card-header green">One-Liner</div>
+                            <div class="card-content">Sentinel is an AI-native maintenance system that connects your work orders, assets, procedures, and machine data to reduce downtime, keep PMs on track, and make audits easier — without adding more manual work.</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderICP() {
+            return `
+                <div class="page-header">
+                    <div class="page-icon">🎯</div>
+                    <div>
+                        <h2>ICP & Buyer Personas</h2>
+                        <p>Who to target and why they buy</p>
+                    </div>
+                </div>
+
+                <div class="card" style="border-left: 4px solid var(--accent);">
+                    <div class="card-header green">📋 ICP Definition</div>
+                    <div class="card-content" style="font-size: 16px; color: var(--text);">
+                        <strong>${data.icp.definition}</strong>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-header green">✅ Must-Have Characteristics</div>
+                        <ul class="list">
+                            ${data.icp.mustHave.map(item => `<li><span class="check">✓</span> ${item}</li>`).join('')}
+                        </ul>
+                    </div>
+                    <div class="card">
+                        <div class="card-header red">❌ Disqualifying Characteristics</div>
+                        <ul class="list">
+                            ${data.icp.disqualify.map(item => `<li><span class="cross">✗</span> ${item}</li>`).join('')}
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="section-title">Buyer Personas</div>
+                ${data.buyers.map(buyer => `
+                    <div class="card" style="${buyer.primary ? 'border-left: 4px solid var(--accent);' : ''}">
+                        <div class="card-header ${buyer.primary ? 'green' : ''}">${buyer.primary ? '⭐ PRIMARY: ' : ''}${buyer.title}</div>
+                        <div class="card-content">
+                            <strong>Cares About:</strong>
+                            <ul class="list" style="margin: 8px 0 16px;">
+                                ${buyer.cares.map(c => `<li>• ${c}</li>`).join('')}
+                            </ul>
+                            <div class="voc-quote">"${buyer.quote}"</div>
+                        </div>
+                    </div>
+                `).join('')}
+            `;
+        }
+
+        function renderMessaging() {
+            return `
+                <div class="page-header">
+                    <div class="page-icon">💬</div>
+                    <div>
+                        <h2>Messaging Framework</h2>
+                        <p>What to say and what NOT to say</p>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="card" style="border-left: 4px solid var(--accent);">
+                        <div class="card-header green">✅ DO</div>
+                        <ul class="list">
+                            <li><span class="check">✓</span> Lead with their pain, not your features</li>
+                            <li><span class="check">✓</span> Use their exact language from discovery calls</li>
+                            <li><span class="check">✓</span> Position Sentinel as insight-driven, not just tracking</li>
+                            <li><span class="check">✓</span> Acknowledge their current situation without criticizing</li>
+                            <li><span class="check">✓</span> Offer reflection, not analysis or work</li>
+                        </ul>
+                    </div>
+                    <div class="card" style="border-left: 4px solid var(--red);">
+                        <div class="card-header red">❌ DON'T</div>
+                        <ul class="list">
+                            <li><span class="cross">✗</span> Make misleading claims</li>
+                            <li><span class="cross">✗</span> Pretend to know their current system</li>
+                            <li><span class="cross">✗</span> Use fake personalization</li>
+                            <li><span class="cross">✗</span> Apply aggressive pressure</li>
+                            <li><span class="cross">✗</span> Promise unsupported ROI</li>
+                            <li><span class="cross">✗</span> Lead with AI/technology</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="section-title">Voice of Customer</div>
+                <div class="voc-quote">"The most thing I worry about is unplanned downtime because that kills us...it's a domino effect"</div>
+                <div class="voc-quote">"We're data rich and information poor...the data doesn't do you any good unless you really have it working for you"</div>
+                <div class="voc-quote">"We have a tendency of starting projects strong, but then after a while it phases out"</div>
+                <div class="voc-quote">"I don't want to go back to...spending a week creating maintenance tickets for the year"</div>
+
+                <div class="section-title">Cold Outreach Offers (Click to Copy)</div>
+                ${data.offers.map(o => `
+                    <div class="offer">
+                        <div class="offer-quote">"${o.quote}"</div>
+                        <div class="offer-why">💡 ${o.why}</div>
+                    </div>
+                `).join('')}
+            `;
+        }
+
+        function renderObjections() {
+            return `
+                <div class="page-header">
+                    <div class="page-icon">🛡️</div>
+                    <div>
+                        <h2>Objection Handling</h2>
+                        <p>Common pushback and how to respond</p>
+                    </div>
+                </div>
+
+                ${data.objections.map(obj => `
+                    <div class="objection">
+                        <div class="objection-quote">"${obj.q}"</div>
+                        <div class="objection-response">${obj.a}</div>
+                    </div>
+                `).join('')}
+            `;
+        }
+
+        function renderPricing() {
+            return `
+                <div class="page-header">
+                    <div class="page-icon">💰</div>
+                    <div>
+                        <h2>Pricing</h2>
+                        <p>Per maintainer/month • Unlimited requesters • Annual contracts</p>
+                    </div>
+                </div>
+
+                <div class="pricing-grid">
+                    ${data.pricing.map(tier => `
+                        <div class="price-card ${tier.featured ? 'featured' : ''}">
+                            <div class="price-tier">${tier.tier}</div>
+                            <div class="price-amount">${tier.price}</div>
+                            <div class="price-unit">${tier.unit}</div>
+                            <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 16px;">${tier.min}</div>
+                            <ul class="price-features">
+                                ${tier.features.map(f => `<li>${f}</li>`).join('')}
+                            </ul>
+                        </div>
+                    `).join('')}
+                </div>
+
+                <div class="section-title">ACV Calculator</div>
+                <div class="card">
+                    <table class="table">
+                        <tr>
+                            <th>Team Size</th>
+                            <th>Core ($18)</th>
+                            <th>AI Ops ($45)</th>
+                            <th>Enterprise ($65-85)</th>
+                        </tr>
+                        <tr><td>5 users</td><td>$1,080/yr</td><td>$2,700/yr</td><td>—</td></tr>
+                        <tr><td>10 users</td><td>$2,160/yr</td><td>$5,400/yr</td><td>$7,800-$10,200/yr</td></tr>
+                        <tr><td>20 users</td><td>$4,320/yr</td><td>$10,800/yr</td><td>$15,600-$20,400/yr</td></tr>
+                        <tr><td>30 users</td><td>$6,480/yr</td><td>$16,200/yr</td><td>$23,400-$30,600/yr</td></tr>
+                    </table>
+                </div>
+
+                <div class="card" style="border-left: 4px solid var(--accent); margin-top: 16px;">
+                    <div class="card-header green">💡 Competitive Positioning</div>
+                    <ul class="list">
+                        <li><span class="check">✓</span> <strong>Cheaper than</strong> MaintainX and UpKeep entry tiers</li>
+                        <li><span class="check">✓</span> <strong>Undercuts</strong> MaintainX Premium and Fiix by $20-$30/user</li>
+                        <li><span class="check">✓</span> <strong>Well below</strong> Tractian enterprise pricing</li>
+                    </ul>
+                </div>
+            `;
+        }
+
+        function renderIndustry() {
+            const ind = data.industries[currentIndustry];
+            return `
+                <div class="page-header">
+                    <div class="page-icon">${ind.icon}</div>
+                    <div>
+                        <h2>${ind.name}</h2>
+                        <p>Tier ${ind.tier} • TAM: ${ind.tam} leads</p>
+                    </div>
+                </div>
+
+                <div class="grid-3">
+                    <div class="card" style="border-top: 3px solid var(--red);">
+                        <div class="card-header red">🔴 Critical Urgency</div>
+                        <div class="card-content">${ind.urgency}</div>
+                    </div>
+                    <div class="card" style="border-top: 3px solid var(--orange);">
+                        <div class="card-header orange">⚡ Adoption Speed</div>
+                        <div class="card-content">${ind.adoption}</div>
+                    </div>
+                    <div class="card" style="border-top: 3px solid var(--accent);">
+                        <div class="card-header green">🎯 Why Outbound Wins</div>
+                        <div class="card-content">${ind.outbound}</div>
+                    </div>
+                </div>
+
+                <div class="section-title">Target Segments</div>
+                ${ind.segments.map((seg, idx) => `
+                    <div class="segment">
+                        <div class="segment-header">
+                            <div class="segment-num">${String(idx + 1).padStart(2, '0')}</div>
+                            <div class="segment-info">
+                                <h3>${seg.name}</h3>
+                                <div class="roles">${seg.roles}</div>
+                            </div>
+                            <div class="segment-tam">
+                                <div class="value">${seg.tam}</div>
+                                <div class="label">Apollo TAM</div>
+                            </div>
+                            <div class="segment-toggle">▼</div>
+                        </div>
+                        <div class="segment-body">
+                            <div class="tabs">
+                                <div class="tab active" data-target="buyer">Buyer</div>
+                                <div class="tab" data-target="pain">Pain</div>
+                                <div class="tab" data-target="triggers">Triggers</div>
+                                <div class="tab" data-target="apollo">Apollo</div>
+                                <div class="tab" data-target="message">Message</div>
+                            </div>
+                            <div class="tab-panel active" data-tab="buyer">
+                                <div class="data-grid">
+                                    <div class="data-item">
+                                        <div class="data-label">Job Titles</div>
+                                        <div class="tags">${seg.buyer.titles.map(t => `<span class="tag">${t}</span>`).join('')}</div>
+                                    </div>
+                                    <div class="data-item">
+                                        <div class="data-label">Seniority</div>
+                                        <div class="data-value">${seg.buyer.seniority}</div>
+                                    </div>
+                                    <div class="data-item">
+                                        <div class="data-label">Department</div>
+                                        <div class="data-value">${seg.buyer.department}</div>
+                                    </div>
+                                    <div class="data-item">
+                                        <div class="data-label">Reports To</div>
+                                        <div class="data-value">${seg.buyer.reportsTo}</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="tab-panel" data-tab="pain">
+                                <div class="pain-item">
+                                    <div class="pain-label">🔴 What's Broken Today</div>
+                                    <div class="pain-text">${seg.pain.broken}</div>
+                                </div>
+                                <div class="pain-item">
+                                    <div class="pain-label">💰 Why It's Costing Money</div>
+                                    <div class="pain-text">${seg.pain.cost}</div>
+                                </div>
+                                <div class="pain-item">
+                                    <div class="pain-label">🔄 What They've Tried</div>
+                                    <div class="pain-text">${seg.pain.tried}</div>
+                                </div>
+                                <div class="pain-item">
+                                    <div class="pain-label">⚠️ Cost of Doing Nothing</div>
+                                    <div class="pain-text">${seg.pain.doingNothing}</div>
+                                </div>
+                            </div>
+                            <div class="tab-panel" data-tab="triggers">
+                                <div class="tags">
+                                    ${seg.triggers.map(t => `<span class="tag trigger">🔥 ${t}</span>`).join('')}
+                                </div>
+                            </div>
+                            <div class="tab-panel" data-tab="apollo">
+                                <table class="table">
+                                    <tr><th>Filter</th><th>Value</th></tr>
+                                    <tr><td>Industry</td><td>${seg.apollo.industry}</td></tr>
+                                    <tr><td>Company Size</td><td>${seg.apollo.companySize}</td></tr>
+                                    <tr><td>Job Titles</td><td><div class="tags">${seg.apollo.titles.map(t => `<span class="tag">${t}</span>`).join('')}</div></td></tr>
+                                    <tr><td>Keywords</td><td><div class="tags">${seg.apollo.keywords.map(k => `<span class="tag">${k}</span>`).join('')}</div></td></tr>
+                                    <tr><td>Seniority</td><td>${seg.apollo.seniority}</td></tr>
+                                    <tr><td>Department</td><td>${seg.apollo.department}</td></tr>
+                                    ${seg.apollo.geography ? `<tr><td>Geography</td><td>${seg.apollo.geography}</td></tr>` : ''}
+                                </table>
+                                <div style="margin-top: 16px;">
+                                    <button class="btn btn-primary" onclick="copyApollo('${currentIndustry}', 0)">📋 Copy Apollo Filters</button>
+                                </div>
+                            </div>
+                            <div class="tab-panel" data-tab="message">
+                                <div class="msg-block">
+                                    <div class="msg-label green">✅ Why One Email Works</div>
+                                    <div class="msg-text">${seg.message.whyWorks}</div>
+                                </div>
+                                <div class="msg-block">
+                                    <div class="msg-label blue">💭 Belief to Align With</div>
+                                    <div class="msg-text"><em>"${seg.message.belief}"</em></div>
+                                </div>
+                                <div class="msg-block">
+                                    <div class="msg-label red">🚫 What NOT to Say</div>
+                                    <div class="msg-text">${seg.message.avoid}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `).join('')}
+            `;
+        }
+
+        // UTILITY
+        function copyApollo(industryId, segIdx) {
+            const ind = data.industries[industryId];
+            const seg = ind.segments[segIdx];
+            const text = `APOLLO FILTERS - ${seg.name}
+================================
+Industry: ${seg.apollo.industry}
+Company Size: ${seg.apollo.companySize}
+Job Titles: ${seg.apollo.titles.join(', ')}
+Keywords: ${seg.apollo.keywords.join(', ')}
+Seniority: ${seg.apollo.seniority}
+Department: ${seg.apollo.department}
+${seg.apollo.geography ? `Geography: ${seg.apollo.geography}` : ''}`;
+            navigator.clipboard.writeText(text);
+            showToast('Apollo filters copied!');
+        }
+
+        function copyAllApollo() {
+            let text = 'SENTINEL CMMS - ALL APOLLO FILTERS\n' + '='.repeat(40) + '\n';
+            Object.values(data.industries).forEach(ind => {
+                text += `\n${ind.icon} ${ind.name.toUpperCase()} (Tier ${ind.tier})\n${'-'.repeat(30)}\n`;
+                ind.segments.forEach(seg => {
+                    text += `\nSegment: ${seg.name}\n`;
+                    text += `Industry: ${seg.apollo.industry}\n`;
+                    text += `Company Size: ${seg.apollo.companySize}\n`;
+                    text += `Titles: ${seg.apollo.titles.join(', ')}\n`;
+                    text += `Keywords: ${seg.apollo.keywords.join(', ')}\n`;
+                    text += `Seniority: ${seg.apollo.seniority}\n`;
+                    text += `Department: ${seg.apollo.department}\n`;
+                    if (seg.apollo.geography) text += `Geography: ${seg.apollo.geography}\n`;
+                });
+            });
+            navigator.clipboard.writeText(text);
+            showToast('All Apollo filters copied!');
+        }
+
+        function exportJSON() {
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'sentinel-gtm-playbook.json';
+            a.click();
+            showToast('JSON exported!');
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2500);
+        }
+    </script>
+</body>
+</html>
